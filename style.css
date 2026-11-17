@@ -13,6 +13,7 @@ button, a { color: inherit; font: inherit; }
 button { cursor: pointer; }
 button:focus-visible, a:focus-visible, input:focus-visible + span { outline: 2px solid #ef7979; outline-offset: 6px; }
 header, footer { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 28px 4vw; }
+header, footer { position: relative; z-index: 2; }
 .wordmark { font-size: 12px; font-weight: 700; letter-spacing: .12em; text-decoration: none; }
 .wordmark span { margin: 0 6px; color: #77716b; }
 .mode-switch { display: flex; padding: 4px; gap: 2px; margin: 0; border: 1px solid #302c27; border-radius: 7px; }
@@ -27,7 +28,8 @@ main { flex: 1; display: flex; flex-direction: column; justify-content: center; 
 .reel + .reel::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 1px; background: repeating-linear-gradient(to bottom, #827c71 0 12px, transparent 12px 25px); z-index: 1; }
 .reel-track { will-change: transform; }
 .reel-track span { display: flex; justify-content: center; align-items: center; height: var(--cell-height); font-family: "Arial Black", "Helvetica Neue", Arial, sans-serif; font-size: min(28vw, 38svh, 340px); font-weight: 900; line-height: 1; letter-spacing: -.055em; padding-right: .055em; transform: scaleX(1.38); font-variant-numeric: tabular-nums; }
-canvas { position: absolute; inset: -90px -5%; width: 110%; height: calc(100% + 180px); pointer-events: none; }
+canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 0; }
+.webgl-ready .reels { visibility: hidden; }
 .caption { position: relative; z-index: 2; margin: 32px auto 0; text-align: center; }
 #message { color: #c5c0b8; font-size: 12px; line-height: 1.6; margin: 0 20px 24px; min-height: 39px; }
 #roll { min-width: 144px; min-height: 44px; display: inline-flex; justify-content: center; align-items: center; gap: 10px; border: 1px solid #35302a; border-radius: 7px; background: linear-gradient(#211d19, #161310); box-shadow: inset 0 1px 0 #ffffff08, 0 3px 7px #0003; font-size: 12px; transition: transform 160ms cubic-bezier(.23, 1, .32, 1), border-color 160ms; }
@@ -53,7 +55,6 @@ footer p { margin: 0; line-height: 1.7; }
   .mode-switch span { padding: 12px 9px; font-size: 11px; }
   main { padding-top: 54px; padding-bottom: 62px; }
   .stage { width: 94vw; --cell-height: clamp(150px, 37vw, 220px); }
-  canvas { left: 0; right: 0; width: 100%; }
   .reel-track span { font-size: 29vw; transform: scaleX(1.12); }
   .caption { margin-top: 62px; }
   footer { align-items: flex-end; padding: 20px; gap: 12px; }

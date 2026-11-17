@@ -14,14 +14,16 @@ const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 let mode = 'display';
 let current = initial(mode);
 let pending = null;
-let sequences = [];
+let sequences = current.digits.map(digit => [digit]);
 let frame = 0;
 let started = 0;
 let cellHeight = stage.clientHeight;
 const progress = [1, 1, 1];
+const numeralProgress = [1, 1, 1];
 let scene;
 try {
-  scene = createDiceScene(document.querySelector('canvas'));
+  scene = createDiceScene(document.querySelector('canvas'), stage);
+  document.body.classList.add('webgl-ready');
 } catch (error) {
   document.querySelector('#render-error').hidden = false;
   console.error('Unable to initialize dice rendering', error);
@@ -48,9 +50,11 @@ function showRest() {
     track.replaceChildren(digit);
     track.style.transform = 'translate3d(0, 0, 0)';
   });
+  sequences = current.digits.map(digit => [digit]);
   progress.fill(1);
+  numeralProgress.fill(1);
   scene?.setFaces(current.faces);
-  scene?.draw();
+  scene?.draw(sequences, progress, numeralProgress);
   announce();
 }
 
@@ -70,12 +74,13 @@ function finishRoll() {
 function drawFrame(now) {
   let complete = true;
   for (let i = 0; i < 3; i++) {
-    const linear = Math.min(1, Math.max(0, (now - started) / (1250 + i * 170)));
-    progress[i] = 1 - Math.pow(1 - linear, 3);
-    tracks[i].style.transform = `translate3d(0, ${-progress[i] * (sequences[i].length - 1) * cellHeight}px, 0)`;
+    const linear = Math.min(1, Math.max(0, (now - started) / (1800 + i * 180)));
+    progress[i] = linear;
+    numeralProgress[i] = 1 - Math.pow(1 - linear, 3);
+    tracks[i].style.transform = `translate3d(0, ${-numeralProgress[i] * (sequences[i].length - 1) * cellHeight}px, 0)`;
     if (linear < 1) complete = false;
   }
-  scene?.draw(progress);
+  scene?.draw(sequences, progress, numeralProgress);
   if (complete) finishRoll();
   else frame = requestAnimationFrame(drawFrame);
 }
@@ -88,7 +93,13 @@ function roll(event) {
     finishRoll();
     return;
   }
-  sequences = current.digits.map((digit, i) => reelSequence(digit, pending.digits[i], mode, i));
+  startMotion(true);
+}
+
+function startMotion(rollDigits) {
+  sequences = rollDigits
+    ? current.digits.map((digit, i) => reelSequence(digit, pending.digits[i], mode, i))
+    : pending.digits.map(digit => [digit]);
   tracks.forEach((track, i) => {
     track.replaceChildren(...sequences[i].map(value => {
       const digit = document.createElement('span');
@@ -98,6 +109,9 @@ function roll(event) {
   });
   scene?.setFaces(pending.faces);
   setBusy(true);
+  progress.fill(0);
+  numeralProgress.fill(0);
+  scene?.draw(sequences, progress, numeralProgress);
   started = performance.now();
   frame = requestAnimationFrame(drawFrame);
 }
@@ -115,7 +129,7 @@ document.querySelectorAll('[name="mode"]').forEach(input => input.addEventListen
   message.replaceChildren();
   if (mode === 'dice') {
     message.append('Three dice. Six faces.');
-    message.append(document.createElement('br'), '每个数字对应骰子朝向你的主面。');
+    message.append(document.createElement('br'), '每个数字对应落定后骰子的顶面。');
   } else {
     message.append('The page you are looking for cannot be found');
     message.append(document.createElement('br'), 'or no longer exists.');
@@ -130,21 +144,30 @@ document.querySelectorAll('[name="mode"]').forEach(input => input.addEventListen
 }));
 reducedMotion.addEventListener('change', () => { if (reducedMotion.matches && pending) finishRoll(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && pending) finishRoll(); });
-const resizeObserver = new ResizeObserver(() => {
+function resizeScene() {
   cellHeight = stage.clientHeight;
   scene?.resize();
-  scene?.draw(progress);
+  scene?.draw(sequences, progress, numeralProgress);
   if (pending) tracks.forEach((track, i) => {
-    track.style.transform = `translate3d(0, ${-progress[i] * (sequences[i].length - 1) * cellHeight}px, 0)`;
+    track.style.transform = `translate3d(0, ${-numeralProgress[i] * (sequences[i].length - 1) * cellHeight}px, 0)`;
   });
-});
+}
+const resizeObserver = new ResizeObserver(resizeScene);
+window.addEventListener('resize', resizeScene);
+window.addEventListener('scroll', resizeScene, { passive: true });
 resizeObserver.observe(stage);
 scene?.resize();
 showRest();
+if (!reducedMotion.matches) {
+  pending = current;
+  startMotion(false);
+}
 window.addEventListener('pagehide', event => {
   if (!event.persisted) {
     cancelRoll();
     resizeObserver.disconnect();
+    window.removeEventListener('resize', resizeScene);
+    window.removeEventListener('scroll', resizeScene);
     scene?.dispose();
   }
 });
