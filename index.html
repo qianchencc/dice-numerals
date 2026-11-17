@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b0a08" />
+    <meta name="description" content="红色透明骰子与滚动数字的交互复刻。数字动效与真实六面骰分开建模。" />
+    <link rel="icon" href="data:," />
+    <title>Dice / Numerals</title>
+  </head>
+  <body>
+    <header>
+      <a class="wordmark" href="./" aria-label="重置演示">DICE <span>/</span> NUMERALS</a>
+      <fieldset class="mode-switch" aria-label="演示模式">
+        <legend class="sr-only">演示模式</legend>
+        <label><input type="radio" name="mode" value="display" checked /><span>数字动效</span></label>
+        <label><input type="radio" name="mode" value="dice" /><span>真实六面骰</span></label>
+      </fieldset>
+    </header>
+    <main>
+      <h1 class="sr-only">骰子与滚动数字</h1>
+      <section class="stage" aria-label="三列滚动数字与红色骰子">
+        <div class="reels" aria-hidden="true">
+          <div class="reel"><div class="reel-track"><span>4</span></div></div>
+          <div class="reel"><div class="reel-track"><span>0</span></div></div>
+          <div class="reel"><div class="reel-track"><span>4</span></div></div>
+        </div>
+        <canvas aria-hidden="true"></canvas>
+      </section>
+      <div class="caption">
+        <p id="message">The page you are looking for cannot be found<br />or no longer exists.</p>
+        <button id="roll" type="button"><span class="roll-icon" aria-hidden="true">↻</span><span id="roll-label">Roll again</span></button>
+        <p id="result" class="sr-only" role="status" aria-live="polite" aria-atomic="true">数字 404；骰子仅作装饰。</p>
+      </div>
+      <p id="render-error" hidden>当前浏览器无法启用 WebGL。请开启硬件加速后重新打开；数字滚动仍可使用。</p>
+    </main>
+    <footer>
+      <p id="mode-note">0–9 数字演示 · 骰子仅作装饰，不代表点数</p>
+      <button id="reset" type="button">重置 404 <span aria-hidden="true">↗</span></button>
+    </footer>
+    <script type="module" src="/main.js"></script>
+  </body>
+</html>

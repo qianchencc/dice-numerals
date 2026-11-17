@@ -1,0 +1,65 @@
+:root {
+  color-scheme: dark;
+  font-family: Arial, "Helvetica Neue", sans-serif;
+  color: #f0ede7;
+  background: #0b0a08;
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 280px; min-height: 100svh; display: flex; flex-direction: column; }
+button, input, a { -webkit-tap-highlight-color: transparent; }
+button, a { color: inherit; font: inherit; }
+button { cursor: pointer; }
+button:focus-visible, a:focus-visible, input:focus-visible + span { outline: 2px solid #ef7979; outline-offset: 6px; }
+header, footer { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 28px 4vw; }
+.wordmark { font-size: 12px; font-weight: 700; letter-spacing: .12em; text-decoration: none; }
+.wordmark span { margin: 0 6px; color: #77716b; }
+.mode-switch { display: flex; padding: 4px; gap: 2px; margin: 0; border: 1px solid #302c27; border-radius: 7px; }
+.mode-switch label { position: relative; cursor: pointer; }
+.mode-switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.mode-switch span { display: block; padding: 12px 16px; border-radius: 4px; color: #a6a19a; font-size: 12px; }
+.mode-switch input:checked + span { color: #f0ede7; background: #28231f; }
+main { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 16px 0 24px; }
+.stage { --cell-height: min(30vw, 42svh, 370px); position: relative; width: min(1100px, 88vw); margin: 0 auto; height: var(--cell-height); }
+.reels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); height: 100%; }
+.reel { overflow: hidden; position: relative; }
+.reel + .reel::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 1px; background: repeating-linear-gradient(to bottom, #827c71 0 12px, transparent 12px 25px); z-index: 1; }
+.reel-track { will-change: transform; }
+.reel-track span { display: flex; justify-content: center; align-items: center; height: var(--cell-height); font-family: "Arial Black", "Helvetica Neue", Arial, sans-serif; font-size: min(28vw, 38svh, 340px); font-weight: 900; line-height: 1; letter-spacing: -.055em; padding-right: .055em; transform: scaleX(1.38); font-variant-numeric: tabular-nums; }
+canvas { position: absolute; inset: -90px -5%; width: 110%; height: calc(100% + 180px); pointer-events: none; }
+.caption { position: relative; z-index: 2; margin: 32px auto 0; text-align: center; }
+#message { color: #c5c0b8; font-size: 12px; line-height: 1.6; margin: 0 20px 24px; min-height: 39px; }
+#roll { min-width: 144px; min-height: 44px; display: inline-flex; justify-content: center; align-items: center; gap: 10px; border: 1px solid #35302a; border-radius: 7px; background: linear-gradient(#211d19, #161310); box-shadow: inset 0 1px 0 #ffffff08, 0 3px 7px #0003; font-size: 12px; transition: transform 160ms cubic-bezier(.23, 1, .32, 1), border-color 160ms; }
+#roll:active { transform: scale(.97); }
+#roll[aria-disabled="true"] { cursor: wait; color: #aaa49b; }
+.roll-icon { display: inline-block; font-size: 18px; line-height: 1; }
+body[data-rolling="true"] .roll-icon { animation: spin 700ms linear infinite; }
+footer { font-size: 11px; color: #9c958b; }
+footer p { margin: 0; line-height: 1.7; }
+#reset { flex-shrink: 0; background: none; border: 0; min-height: 44px; padding: 8px 0 8px 12px; font-size: 11px; }
+#reset span { margin-left: 12px; }
+#render-error { font-size: 12px; color: #edbc91; text-align: center; padding: 0 24px; }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (hover: hover) and (pointer: fine) {
+  #roll:hover { border-color: #65584b; }
+  #reset:hover { color: #f0ede7; }
+}
+@media (max-width: 600px) {
+  header { padding: 22px 20px; gap: 14px; }
+  .wordmark { font-size: 10px; letter-spacing: .06em; }
+  .wordmark span { margin: 0 2px; }
+  .mode-switch span { padding: 12px 9px; font-size: 11px; }
+  main { padding-top: 54px; padding-bottom: 62px; }
+  .stage { width: 94vw; --cell-height: clamp(150px, 37vw, 220px); }
+  canvas { left: 0; right: 0; width: 100%; }
+  .reel-track span { font-size: 29vw; transform: scaleX(1.12); }
+  .caption { margin-top: 62px; }
+  footer { align-items: flex-end; padding: 20px; gap: 12px; }
+  footer p { max-width: 210px; font-size: 10px; }
+}
+@media (max-width: 350px) { header { flex-wrap: wrap; } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
